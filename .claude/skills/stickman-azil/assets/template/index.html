@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:Rubik;src:url(fonts/Rubik.ttf);font-weight:300 900}body{margin:0;background:#111}canvas{display:block}</style><canvas id=c width=1080 height=1920></canvas>
+<script src=out/timeline.js></script><script src=engine.js></script><script src=places.js></script><script src=story/scenes.js></script><script>
+const ctx=document.getElementById('c').getContext('2d');window.ready=document.fonts.load('900 60px Rubik','ҚҰ').then(()=>document.fonts.load('800 47px Rubik','12')).then(init);
+window.shot=(t,q=.96)=>{draw(ctx,t);return ctx.canvas.toDataURL('image/jpeg',q)};</script>

@@ -1,0 +1,3 @@
+{"music":[{"mood":"proud","from":0.1,"to":5.5},{"mood":"sneaky","from":6.0,"to":10.6}],
+ "ambience":[{"kind":"birds","from":0,"to":5.9},{"kind":"night","from":5.9}],
+ "fx":[["whoosh",1.6],["ding",1.75],["whoosh",2.75],["blip",3.0],["thud",5.1,0.5],["whoosh",5.85],["step",6.05],["step",6.35],["step",6.65],["step",6.95],["creak",7.0],["hum",7.4,1,3.2],["blop",7.5],["whoosh",10.62],["crunch",10.75,1,0.9],["gulp",11.62],["button",13.95]]}
