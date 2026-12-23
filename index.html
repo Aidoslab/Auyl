@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIDOS MUSIC ерлер киімі</title>
+<meta name="claude:search" content="Ерлер киімі дүкенінің лендинг беті: күрте, костюм, көйлек, свитшот, шалбар және аяқ киім. Келуші тауарды санат бойынша сүзеді, өлшемін таңдайды, себетке салып, тапсырыс мәтінін дайындайды. Шынайы фотосуреттер, ақ және қою қоңыр түстер. Menswear online store landing page.">
+<meta name="description" content="Ерлерге арналған күнделікті және ресми киім: күрте, костюм, көйлек, шалбар, аяқ киім.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Roboto+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="wrap top"><a class="logo" href="#home">AIDOS MUSIC</a>
+<nav aria-label="Негізгі мәзір"><a href="#catalog">Каталог</a><a href="#size">Өлшем</a><a href="#delivery">Жеткізу</a><a href="#contact">Байланыс</a></nav>
+<button id="openCart" class="line">Себет <b id="count">0</b></button></header>
+<main>
+<section id="home" class="hero"><img src="images/hero.jpg" alt="Көк костюм киген ер адам" fetchpriority="high">
+<div class="wrap"><h1>Күнде киетін жақсы киім</h1><p>Костюм, көйлек, күрте және джинсы. Жұмысқа да, тойға да, қалаға да.</p><a class="btn" href="#catalog">Каталогты көру</a></div></section>
+
+<section id="catalog" class="wrap band"><div class="head"><h2>Каталог</h2><div id="filters" class="filters" role="group" aria-label="Санат"></div></div>
+<div id="grid" class="grid"></div><p class="note">Тауарлар, бағалар мен шарттар үлгі ретінде берілген.</p></section>
+
+<section class="split"><img src="images/story.jpg" alt="Ілгіште тұрған ерлер киімдері" loading="lazy"><div><h2>Аз зат, көп үйлесім</h2><p>Топтаманың түстері қара, сұр, көк және қоңыр. Сондықтан бір көйлек костюммен де, чиносымен де, джинсымен де үйлеседі.</p><p>Қай затты немен киерін білмесеңіз, жазыңыз. Дайын жинақ құрастырып береміз.</p><a class="btn light" href="#contact">Кеңес сұрау</a></div></section>
+
+<section id="size" class="wrap band two"><div><h2>Өлшеміңізді табыңыз</h2><p>Кеуденің ең кең жерін сантиметрлік таспамен өлшеңіз. Таспа денеге жанасып тұрсын, бірақ қыспасын.</p></div>
+<div class="finder"><label for="chest">Кеуде айналымы: <output id="cm" for="chest">100</output> см</label><input id="chest" type="range" min="86" max="121" value="100"><p>Сізге <strong id="fit">L</strong> өлшемі сәйкес келеді</p><div id="scale" class="scale"></div></div></section>
+
+<section id="delivery" class="dark"><div class="wrap band"><h2>Жеткізу және қайтару</h2><div class="three">
+<div><h3>Жеткізу</h3><p>Қала ішінде курьермен, басқа қалаларға пошта арқылы. Құны мен мерзімін тапсырысты растағанда айтамыз.</p></div>
+<div><h3>Төлем</h3><p>Тапсырыс расталғаннан кейін төлейсіз. Сайтта карта деректері сұралмайды.</p></div>
+<div><h3>Қайтару</h3><p>Өлшемі келмесе, киілмеген әрі жапсырмасы бар тауарды 14 күн ішінде ауыстыруға болады.</p></div></div></div></section>
+
+<section id="contact" class="wrap band two"><div><h2>Байланыс</h2><p>Өлшем, қолда бар тауар немесе жеткізу туралы сұрағыңызды жазыңыз.</p></div><dl id="info"></dl></section>
+</main>
+<footer class="wrap"><span class="logo">AIDOS MUSIC</span><span>Ерлер киімі</span><a href="#home">Жоғары</a></footer>
+
+<dialog id="item" aria-labelledby="iName"><button class="x" data-close aria-label="Жабу">×</button><img id="iImg" alt=""><div><h2 id="iName"></h2><p id="iPrice" class="price"></p><p id="iText"></p><fieldset><legend>Өлшемі</legend><div id="iSizes" class="sizes"></div></fieldset><button id="add" class="btn">Себетке салу</button></div></dialog>
+<dialog id="cart" aria-labelledby="cTitle"><button class="x" data-close aria-label="Жабу">×</button><h2 id="cTitle">Себет</h2><div id="lines"></div><p id="total" class="price"></p><button id="order" class="btn">Тапсырыс беру</button><p id="msg" role="status"></p></dialog>
+<script src="script.js"></script></body></html>
