@@ -14,6 +14,7 @@ const ITEMS = [
   { id: 'chinos', cat: 'Күнделікті', name: 'Чинос шалбар', price: 22000, sizes: P, text: 'Құм түстес шалбар. Өлшемі бел айналымы бойынша, дюйммен.' },
   { id: 'tee', cat: 'Күнделікті', name: 'Ақ футболка', price: 9000, sizes: S, text: 'Күнделікті киетін бір түсті футболка.' },
   { id: 'jeans', cat: 'Күнделікті', name: 'Тік джинсы', price: 24000, sizes: P, text: 'Тік пішімді джинсы. Өлшемі бел айналымы бойынша, дюйммен.' },
+  { id: 'sneaker', cat: 'Аяқ киім', name: 'Кроссовка', price: 38000, sizes: F, text: 'Торлы үсті, қалың ақ табаны бар күнделікті кроссовка.' },
   { id: 'shoes', cat: 'Аяқ киім', name: 'Былғары туфли', price: 42000, sizes: F, text: 'Костюмге және классикалық шалбарға арналған туфли.' },
 ];
 // ------------------------------
@@ -25,9 +26,21 @@ const ITEMS = [
   let cat = 'Барлығы', cur, size, cart = [];
   try { cart = JSON.parse(localStorage.getItem('cart') || '[]').filter(l => find(l.id)); } catch {}
 
+  // Каталог: ортадан алыстаған сайын карточка тереңге бұрылады
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bend = () => {
+    const g = $('grid'), mid = g.scrollLeft + g.clientWidth / 2; if (still) return;
+    for (const c of g.children) {
+      const d = (c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth, a = Math.min(Math.abs(d), 3);
+      c.firstElementChild.style.transform = `translateX(${-d * Math.min(a, 2) * 5}%) translateZ(${-a * 90}px) rotateY(${Math.max(-1, Math.min(1, d)) * -38}deg)`;
+      c.style.zIndex = 10 - Math.round(a * 2);
+    }
+  };
+  const step = n => { const g = $('grid'), mid = g.scrollLeft + g.clientWidth / 2, c = [...g.children], at = c.reduce((b, e, i) => Math.abs(e.offsetLeft + e.offsetWidth / 2 - mid) < Math.abs(c[b].offsetLeft + c[b].offsetWidth / 2 - mid) ? i : b, 0), to = c[Math.max(0, Math.min(c.length - 1, at + n))]; g.scrollTo({ left: to.offsetLeft + to.offsetWidth / 2 - g.clientWidth / 2, behavior: still ? 'auto' : 'smooth' }); };
   const drawGrid = () => {
     $('filters').innerHTML = ['Барлығы', ...new Set(ITEMS.map(i => i.cat))].map(c => `<button data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join('');
-    $('grid').innerHTML = ITEMS.filter(i => cat === 'Барлығы' || i.cat === cat).map(i => `<button class="card" data-id="${i.id}"><img src="${src(i)}" alt="" loading="lazy"><span>${i.name}</span><span class="price">${money(i.price)}</span></button>`).join('');
+    $('grid').innerHTML = ITEMS.filter(i => cat === 'Барлығы' || i.cat === cat).map(i => `<button class="card" data-id="${i.id}"><span class="tilt"><img src="${src(i)}" alt="" loading="lazy"><span>${i.name}</span><span class="price">${money(i.price)}</span></span></button>`).join('');
+    $('grid').scrollLeft = 0; bend();
   };
   const drawSizes = () => {
     $('iSizes').innerHTML = cur.sizes.map(s => `<button data-size="${s}" aria-pressed="${s === size}">${s}</button>`).join('');
@@ -36,21 +49,26 @@ const ITEMS = [
   const drawCart = () => {
     try { localStorage.setItem('cart', JSON.stringify(cart)); } catch {}
     $('count').textContent = cart.reduce((a, l) => a + l.n, 0);
-    $('lines').innerHTML = cart.map((l, k) => { const i = find(l.id); return `<div class="row"><img src="${src(i)}" alt=""><div>${i.name}<small>${l.size} өлшемі, ${l.n} дана</small>${money(i.price * l.n)}</div><button data-del="${k}" aria-label="${i.name} алып тастау">Алып тастау</button></div>`; }).join('') || '<p>Себет бос. Каталогтан тауар таңдаңыз.</p>';
+    $('lines').innerHTML = cart.map((l, k) => { const i = find(l.id); return `<div class="row"><img src="${src(i)}" alt=""><div>${i.name}<small>Өлшемі ${l.size}, ${l.n} дана</small>${money(i.price * l.n)}</div><button data-del="${k}" aria-label="${i.name} алып тастау">Алып тастау</button></div>`; }).join('') || '<p>Себет бос. Каталогтан тауар таңдаңыз.</p>';
     $('total').textContent = cart.length ? 'Барлығы: ' + money(cart.reduce((a, l) => a + find(l.id).price * l.n, 0)) : '';
     $('order').hidden = !cart.length; $('order').style.display = cart.length ? '' : 'none'; $('msg').textContent = '';
   };
   $('filters').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; drawGrid(); $('filters').querySelector('[aria-pressed=true]').focus(); } };
-  $('grid').onclick = e => {
-    const b = e.target.closest('[data-id]'); if (!b) return;
-    cur = find(b.dataset.id); size = null;
-    $('iImg').src = src(cur); $('iImg').alt = cur.name; $('iName').textContent = cur.name; $('iPrice').textContent = money(cur.price); $('iText').textContent = cur.text;
+  const color = () => cur.id === 'sneaker' ? $('colors').querySelector('[aria-pressed=true]').textContent.trim() : '';
+  const open = id => {
+    cur = find(id); size = null;
+    $('iImg').src = src(cur); $('iImg').alt = cur.name; $('iName').textContent = cur.name; $('iPrice').textContent = money(cur.price); $('iText').textContent = cur.text + (color() ? ` Таңдалған түсі: ${color().toLowerCase()}.` : '');
     drawSizes(); $('item').showModal();
   };
+  $('grid').onclick = e => { const b = e.target.closest('[data-id]'); if (b) open(b.dataset.id); };
+  document.querySelector('[data-open]').onclick = e => open(e.currentTarget.dataset.open);
+  $('grid').addEventListener('scroll', bend, { passive: true }); addEventListener('resize', bend);
+  $('grid').onkeydown = e => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n) { e.preventDefault(); step(n); } };
+  $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
   $('iSizes').onclick = e => { if (e.target.dataset.size) { size = e.target.dataset.size; drawSizes(); $('iSizes').querySelector('[aria-pressed=true]').focus(); } };
   $('add').onclick = () => {
-    const l = cart.find(l => l.id === cur.id && l.size === size);
-    l ? l.n++ : cart.push({ id: cur.id, size, n: 1 });
+    const pick = size + (color() ? ', ' + color().toLowerCase() : ''), l = cart.find(l => l.id === cur.id && l.size === pick);
+    l ? l.n++ : cart.push({ id: cur.id, size: pick, n: 1 });
     drawCart(); $('item').close(); $('cart').showModal();
   };
   $('openCart').onclick = () => $('cart').showModal();
@@ -66,4 +84,7 @@ const ITEMS = [
   $('chest').oninput = fit;
   $('info').innerHTML = [['Телефон', SHOP.phone], ['Мекенжай', SHOP.address], ['Жұмыс уақыты', SHOP.hours]].map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
   drawGrid(); drawCart(); fit();
+  const pic = document.querySelector('.split img');
+  const zoom = () => { const r = pic.parentElement.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) pic.style.transform = `scale(${1.02 + .16 * (r.bottom / (innerHeight + r.height))})`; };
+  if (!still) { addEventListener('scroll', zoom, { passive: true }); zoom(); }
 }
