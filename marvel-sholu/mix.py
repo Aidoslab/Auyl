@@ -39,7 +39,7 @@ for i in range(20):S('armor',.8+i*.42,-31+min(6,i),2.2,.12)      # projector tic
 S('chime1',.95,-17);S('chime2',2.4,-17);S('coins',4.15,-14,1,2.,.6);S('whoosh1',8.6,-10)
 S('snap',9.72,-3,1,.7,.3);S('metal',9.72,-14,1.3,.6,.3)
 for i in range(4):S('ground',10.95+i*.16,-11-i*.5,1+.05*i,1.6,.5)
-S('boom',11.43,-9);S('chime2',13.4,-12);S('whoosh2',15.4,-9);
+S('boom',11.43,-9);S('chime2',11.6,-13);S('whoosh2',15.4,-9);
 for i in range(11):S('whoosh2',17.45+i*.12,-24,1.3)
 for i in range(20):S('chime1' if i%2 else 'chime2',19.9+i*.115,-23,1+.045*(i%7),.7,.4)
 S('portal',20.0,-17);S('whoosh1',23.6,-13);

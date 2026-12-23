@@ -9,7 +9,7 @@ Y = [(0, 109), (112, 216), (219, 329), (332, 441), (443, 546)]
 def g(r, c, y=None):
     x, (a, b) = X[c], y or Y[r]
     return grid.crop((x[0], a, x[1], b))
-P = {0: g(0, 2), 1: g(0, 3), 2: g(0, 4), 3: g(1, 0), 4: g(0, 0), 5: load("4d2ddc22"), 6: g(1, 3), 7: load("f5f39dee"),
+P = {0: load("04bd8a1a"), 1: g(0, 3), 2: g(0, 4), 3: g(1, 0), 4: g(0, 0), 5: load("4d2ddc22"), 6: g(1, 3), 7: load("f5f39dee"),
      8: g(1, 4), 9: g(2, 0), 10: load("4639056c"), 11: g(2, 3), 12: g(2, 4), 13: g(3, 3), 14: g(2, 1), 15: g(3, 1),
      16: g(3, 4), 17: dvd.crop((39, 31, 132, 160)), 18: load("88758414"), 19: g(4, 0), 20: g(0, 1), 21: load("e676ef5d"),
      22: g(4, 3), 23: load("b5f022fb"), 24: g(4, 4), 25: g(5, 0, (568, 650)), 26: load("3305bd47").crop((26, 0, 339, 547)),
@@ -22,7 +22,6 @@ for i, im in P.items():
     else: im = im.crop((0, 0, w, round(w / A)))          # keep the top, faces and titles sit there
     k = max(1, 740 / im.height)
     im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-    if i == 0: im.filter(ImageFilter.GaussianBlur(3.2)).save("posters/00.jpg", quality=92); continue   # seen very close: soft print, no JPEG blocks
     im.filter(ImageFilter.UnsharpMask(3, 60, 2)).save(f"posters/{i:02d}.jpg", quality=92)
 load("4d2ddc22").resize((1095, 1641), Image.LANCZOS).filter(ImageFilter.UnsharpMask(3, 60, 2)).save("posters/wall.jpg", quality=92)
 load("3b4906a8").resize((804, 1004), Image.LANCZOS).filter(ImageFilter.UnsharpMask(3, 60, 2)).save("posters/hall.jpg", quality=92)
