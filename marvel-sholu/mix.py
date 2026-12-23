@@ -55,7 +55,7 @@ for t,g in((54.7,-10),(54.95,-9),(55.4,-5)):S('boom',t,g)
 S('chime1',56.7,-14)
 am=load('audio/sfx/amb.mp3');am/=np.abs(am).max()
 for t in range(-1,60,18):put(fx,fade(am,1,1),t,10**(-27/20))
-mix=vo*.80+mu*(.44-.27*e)[:,None]+fx*.75
+mix=vo*.80+mu*(.62-.36*e)[:,None]+fx*.75
 t=np.arange(N)/SR;mix*=np.clip((59.98-t)/.9,0,1)[:,None]
 import wave
 def save(f,x):
