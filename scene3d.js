@@ -1,22 +1,22 @@
-// Нақты уақыттағы 3D: мата мен адам (басты экран) және кроссовка (айналдыру бөлімі)
+// Ортақ 3D құралдар және кроссовка бөлімі. Дүкеннің іші store3d.js файлында.
 import * as THREE from './vendor/three.module.min.js';
 
-const $ = id => document.getElementById(id);
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const mix = (a, b, t) => a + (b - a) * t;
-const ease = t => t * t * (3 - 2 * t);
+export const $ = id => document.getElementById(id);
+export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const mix = (a, b, t) => a + (b - a) * t;
+export const ease = t => t * t * (3 - 2 * t);
 const loader = new THREE.TextureLoader();
-const tex = async (url, srgb, flip = true) => {
+export const tex = async (url, srgb, flip = true) => {
   const t = await loader.loadAsync(url);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.flipY = flip; t.anisotropy = 8; return t;
 };
-const pointer = { x: 0, y: 0 };
+export const pointer = { x: 0, y: 0 };
 addEventListener('pointermove', e => { pointer.x = e.clientX / innerWidth * 2 - 1; pointer.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 
 // Студия жарығы: қараңғы бөлме және бірнеше жұмсақ жарық панелі
-function studio(renderer, panels) {
+export function studio(renderer, panels) {
   const room = new THREE.Scene(); room.background = new THREE.Color(0x0b0909);
   for (const [w, h, x, y, z, power] of panels) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power * .97, power * .93), side: THREE.DoubleSide }));
@@ -25,17 +25,22 @@ function studio(renderer, panels) {
   const g = new THREE.PMREMGenerator(renderer), env = g.fromScene(room, .03).texture; g.dispose(); return env;
 }
 
-function stage(canvas, fov, draw, layout) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+export function stage(canvas, fov, draw, layout, alpha = true) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(fov, 1, .1, 60);
-  let shown = false, frame = 0;
+  let shown = false, frame = 0, quality = 1, slow = 0, last = 0;
   const size = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.6 : 1.75));
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); layout(w, h); once();
+    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.6 : 1.75) * quality);
+    renderer.setSize(w, h, false); camera.aspect = w / h; layout(w, h); camera.updateProjectionMatrix(); once();
   };
-  const tick = ms => { frame = 0; draw(ms / 1000); renderer.render(scene, camera); if (shown && !calm) once(); };
+  const tick = ms => {
+    frame = 0;
+    // Құрылғы үлгермесе, сапаны біртіндеп төмендетеміз
+    const gap = ms - last; last = ms; if (gap < 400) slow = slow * .95 + gap * .05;
+    if (slow > 30 && quality > .7) { quality *= .82; slow = 0; size(); }
+    draw(ms / 1000); renderer.render(scene, camera); if (shown && !calm) once(); };
   const once = () => { if (!frame) frame = requestAnimationFrame(tick); };
   const start = () => {
     new ResizeObserver(size).observe(canvas);
@@ -46,31 +51,15 @@ function stage(canvas, fov, draw, layout) {
   return { renderer, scene, camera, start, once };
 }
 
-async function hero() {
-  const box = $('home'), group = new THREE.Group(), time = { value: 0 }, light = { value: new THREE.Vector2() };
-  let words, man, fabric, base = 0, sx = 0, sy = 0;
-  const s = stage($('heroCanvas'), 32, t => {
-    const p = clamp(-box.getBoundingClientRect().top / box.offsetHeight);
-    sx += (pointer.x - sx) * .05; sy += (pointer.y - sy) * .05;
-    time.value = calm ? 4 : t;
-    const idle = calm ? 0 : Math.sin(t * .5) * .05;
-    group.rotation.y = sx * .2 + idle; group.rotation.x = sy * .04;
-    group.position.y = base - p * .5;
-    words.position.x = -sx * .22; words.position.y = words.userData.y + p * 1.6;
-    light.value.set(sx * 1.2 + idle * 6, -sy);
-    s.camera.position.set(sx * .3, -sy * .12, 10 - p * 2.2); s.camera.lookAt(0, 0, 0);
-  }, (w, h) => {
-    const vh = 2 * 10 * Math.tan(16 * Math.PI / 180), vw = vh * w / h, wide = w / h > 1.05;
-    const size = vh * (wide ? .93 : .74); man.scale.setScalar(size);
-    base = -vh / 2 + size / 2 - .12;
-    fabric.scale.set(Math.max(1, vw / 12), 1, 1);
-    paint(words, wide, vw * 1.06, vh);
-  });
-  s.scene.environment = studio(s.renderer, [[5, 9, -7, 3, 5, 9], [2, 9, 8, 1, 3, 12], [9, 2, 0, 8, 1, 5]]);
+// Логотип сызықтары (бірінші сызық: ілгіштің ілмегі)
+export const LOGO = ['M42 22V12Q42 3 50 -1Q60 -6 57 -17Q53 -29 41 -27Q31 -24 31 -14', 'M0 100L42 22L84 100M15 72H69', 'M114 22V100', 'M144 22H166Q205 22 205 61Q205 100 166 100H144Z', 'M301 61A39 39 0 1 1 223 61A39 39 0 1 1 301 61Z', 'M372 36Q362 22 346 22Q322 22 322 41Q322 58 347 61Q374 64 374 81Q374 100 347 100Q328 100 319 86'];
 
-  // Мата: толқыны шейдерде есептеледі, жарық нақты физикалық материалмен түседі
-  const cloth = new THREE.MeshPhysicalMaterial({ color: 0x7d1322, roughness: .5, sheen: .45, sheenRoughness: .4, sheenColor: 0xa01c30, side: THREE.DoubleSide });
-  cloth.onBeforeCompile = sh => {
+export const LOGO_STORE = [['M52 36Q42 22 26 22Q2 22 2 41Q2 58 27 61Q54 64 54 81Q54 100 27 100Q8 100 -1 86', 1], ['M0 22H64M32 22V100', 85], ['M78 61A39 39 0 1 1 0 61A39 39 0 1 1 78 61Z', 172], ['M0 100V22H30Q54 22 54 44Q54 66 30 66H0M30 66L56 100', 265], ['M50 22H0V100H50M0 61H44', 359]];
+
+// Мата: толқыны шейдерде есептеледі, жарық нақты физикалық материалмен түседі
+export function cloth(time) {
+  const m = new THREE.MeshPhysicalMaterial({ color: 0x8a1626, roughness: .5, sheen: .45, sheenRoughness: .4, sheenColor: 0xa01c30, side: THREE.DoubleSide });
+  m.onBeforeCompile = sh => {
     sh.uniforms.uT = time;
     sh.vertexShader = `uniform float uT;
       float fold(vec2 p){ float t=uT*.35;
@@ -82,37 +71,18 @@ async function hero() {
         vec3 objectNormal=normalize(vec3((h0-fold(position.xy+vec2(e,0.)))/e,(h0-fold(position.xy+vec2(0.,e)))/e,1.));`)
       .replace('#include <begin_vertex>', 'vec3 transformed=position+vec3(0.,0.,h0);');
   };
-  fabric = new THREE.Mesh(new THREE.PlaneGeometry(17, 11, 260, 160), cloth); fabric.position.z = -3; s.scene.add(fabric);
-
-  words = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
-  words.position.z = -.9; words.userData.y = 0; s.scene.add(words);
-
-  // Адам: нақты фото, тереңдік картасы арқылы көлемге айналған
-  const [photo, depth] = await Promise.all([tex('3d/man.webp', true), tex('3d/man-depth.png'), document.fonts.load('700 200px "Roboto Condensed"').catch(() => {})]);
-  const ratio = photo.image.width / photo.image.height;
-  man = new THREE.Mesh(new THREE.PlaneGeometry(ratio, 1, 120, 220), new THREE.ShaderMaterial({
-    transparent: true, uniforms: { map: { value: photo }, dep: { value: depth }, L: light },
-    vertexShader: 'uniform sampler2D dep; varying vec2 u; void main(){ u=uv; vec3 p=position; p.z+=(texture2D(dep,uv).r-.5)*.17; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }',
-    fragmentShader: `uniform sampler2D map,dep; uniform vec2 L; varying vec2 u;
-      void main(){ vec4 c=texture2D(map,u); if(c.a<.01) discard; vec2 e=vec2(.012,.006);
-        vec2 n=vec2(texture2D(dep,u-vec2(e.x,0.)).r-texture2D(dep,u+vec2(e.x,0.)).r, texture2D(dep,u-vec2(0.,e.y)).r-texture2D(dep,u+vec2(0.,e.y)).r);
-        c.rgb*=clamp(.96+dot(n,L)*2.4,.55,1.5); c.rgb*=mix(.35,1.,smoothstep(0.,.3,u.y));
-        gl_FragColor=c;
-        #include <colorspace_fragment>
-      }`,
-  }));
-  group.add(man); s.scene.add(group);
-  s.start(); box.classList.add('live');
+  return m;
 }
 
-function paint(mesh, wide, vw, vh) {
-  const c = document.createElement('canvas'), W = c.width = 2048, H = c.height = wide ? 620 : 1500, x = c.getContext('2d');
-  x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
-  const line = (t, left, width, y) => { x.font = '700 400px "Roboto Condensed","Arial Narrow",sans-serif'; const k = width / x.measureText(t).width; x.font = `700 ${400 * k}px "Roboto Condensed","Arial Narrow",sans-serif`; x.fillText(t, left, y); };
-  if (wide) { line('AIDOS', 50, 790, 480); line('STORE', 1208, 790, 480); } else { line('AIDOS', 90, 1868, 700); line('STORE', 90, 1868, 1440); }
-  mesh.material.map?.dispose(); mesh.material.map = new THREE.CanvasTexture(c); mesh.material.map.colorSpace = THREE.SRGBColorSpace; mesh.material.map.anisotropy = 8; mesh.material.needsUpdate = true;
-  mesh.scale.set(vw, vw * H / W, 1); mesh.userData.y = wide ? vh * .1 : vh * .5 - vw * H / W * .5 - vh * .1;
+const raw = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer;
+export function geometry(d, float) {
+  const g = new THREE.BufferGeometry(), F = Float32Array, set = (n, A, k) => g.setAttribute(n, new THREE.BufferAttribute(new A(raw(d[n === 'position' ? 'pos' : n === 'normal' ? 'nor' : 'uv'])), k, !float));
+  set('position', float ? F : Int16Array, 3); set('normal', float ? F : Int16Array, 3); set('uv', float ? F : Uint16Array, 2);
+  g.setIndex(new THREE.BufferAttribute(new Uint16Array(raw(d.idx)), 1)); return g;
 }
+let kit;
+export const shoeAssets = () => kit ||= Promise.all([fetch('3d/shoe.json').then(r => r.json()), tex('3d/shoe-orm.jpg', false, false), tex('3d/shoe-normal.jpg', false, false), ...['street', 'midnight', 'beach'].map(n => tex(`3d/shoe-${n}.jpg`, true, false))])
+  .then(([geo, orm, normal, street, midnight, beach]) => { const maps = { street, midnight, beach }; return { maps, geometry: geometry(geo), material: c => new THREE.MeshStandardMaterial({ map: maps[c], roughnessMap: orm, metalnessMap: orm, aoMap: orm, normalMap: normal, normalScale: new THREE.Vector2(1, -1), metalness: 1, roughness: 1 }) }; });
 
 async function shoe() {
   const box = $('shoe'), panels = [...box.querySelectorAll('.panel')], spin = new THREE.Group(), pose = new THREE.Group();
@@ -135,16 +105,8 @@ async function shoe() {
   s.scene.environment = studio(s.renderer, [[6, 5, -4, 7, 4, 9], [3, 7, 8, 2, 3, 8], [8, 1.5, 0, -2, 8, 3], [3, 6, -8, 1, -3, 12]]);
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-3, 5, 5); s.scene.add(key);
 
-  const [geo, orm, normal, street, midnight, beach] = await Promise.all([fetch('3d/shoe.json').then(r => r.json()),
-    tex('3d/shoe-orm.jpg', false, false), tex('3d/shoe-normal.jpg', false, false), ...['street', 'midnight', 'beach'].map(n => tex(`3d/shoe-${n}.jpg`, true, false))]);
-  const maps = { street, midnight, beach }, raw = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer;
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Int16Array(raw(geo.pos)), 3, true));
-  g.setAttribute('normal', new THREE.BufferAttribute(new Int16Array(raw(geo.nor)), 3, true));
-  g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(raw(geo.uv)), 2, true));
-  g.setIndex(new THREE.BufferAttribute(new Uint16Array(raw(geo.idx)), 1));
-  const mat = new THREE.MeshStandardMaterial({ map: street, roughnessMap: orm, metalnessMap: orm, aoMap: orm, normalMap: normal, normalScale: new THREE.Vector2(1, -1), metalness: 1, roughness: 1 });
-  pose.add(new THREE.Mesh(g, mat)); spin.add(pose); s.scene.add(spin);
+  const kit = await shoeAssets(), maps = kit.maps, mat = kit.material('street');
+  pose.add(new THREE.Mesh(kit.geometry.clone(), mat)); spin.add(pose); s.scene.add(spin);
 
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
   gr.addColorStop(0, 'rgba(20,2,5,.75)'); gr.addColorStop(1, 'rgba(20,2,5,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
@@ -163,5 +125,5 @@ async function shoe() {
 }
 
 // 3D іске қосылмаса, бетте кәдімгі фотолар қалады
-hero().catch(e => console.warn('hero 3D', e));
+import('./store3d.js').then(m => m.store()).catch(e => console.warn('store 3D', e)).finally(() => document.body.classList.add('ready'));
 shoe().catch(e => console.warn('shoe 3D', e));

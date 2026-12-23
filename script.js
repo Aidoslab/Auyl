@@ -8,10 +8,13 @@ const SHOP = {
 const S = ['S', 'M', 'L', 'XL', 'XXL'], P = ['30', '32', '34', '36', '38'], F = ['40', '41', '42', '43', '44', '45'];
 const ITEMS = [
   { id: 'suit', cat: 'Ресми', name: 'Торкөз костюм', price: 95000, sizes: S, text: 'Пиджак, кеудеше және шалбар. Жұмысқа және салтанатты кешке.' },
+  { id: 'bomber', cat: 'Сырт киім', name: 'Бомбер күрте', price: 45000, sizes: S, text: 'Терракота түсті жеңіл бомбер, алды сыдырмалы.' },
+  { id: 'denim', cat: 'Сырт киім', name: 'Джинсы күрте', price: 39000, sizes: S, text: 'Қою көк джинсы күрте, жағасы қоңыр.' },
   { id: 'jacket', cat: 'Сырт киім', name: 'Былғары күрте', price: 75000, sizes: S, text: 'Қысқа пішімді қара күрте. Джинсы және футболкамен жақсы үйлеседі.' },
   { id: 'shirt', cat: 'Ресми', name: 'Ақ көйлек', price: 18000, sizes: S, text: 'Костюммен де, жеке де киюге болатын көйлек.' },
   { id: 'sweat', cat: 'Күнделікті', name: 'Ақ свитшот', price: 26000, sizes: S, text: 'Дөңгелек жағалы, бір түсті свитшот.' },
   { id: 'chinos', cat: 'Күнделікті', name: 'Чинос шалбар', price: 22000, sizes: P, text: 'Құм түстес шалбар. Өлшемі бел айналымы бойынша, дюйммен.' },
+  { id: 'long', cat: 'Күнделікті', name: 'Қара лонгслив', price: 14000, sizes: S, text: 'Ұзын жеңді, бір түсті қара лонгслив.' },
   { id: 'tee', cat: 'Күнделікті', name: 'Ақ футболка', price: 9000, sizes: S, text: 'Күнделікті киетін бір түсті футболка.' },
   { id: 'jeans', cat: 'Күнделікті', name: 'Тік джинсы', price: 24000, sizes: P, text: 'Тік пішімді джинсы. Өлшемі бел айналымы бойынша, дюйммен.' },
   { id: 'sneaker', cat: 'Аяқ киім', name: 'Кроссовка', price: 38000, sizes: F, text: 'Торлы үсті, қалың ақ табаны бар күнделікті кроссовка.' },
@@ -49,7 +52,7 @@ const ITEMS = [
   const drawCart = () => {
     try { localStorage.setItem('cart', JSON.stringify(cart)); } catch {}
     $('count').textContent = cart.reduce((a, l) => a + l.n, 0);
-    $('lines').innerHTML = cart.map((l, k) => { const i = find(l.id); return `<div class="row"><img src="${src(i)}" alt=""><div>${i.name}<small>Өлшемі ${l.size}, ${l.n} дана</small>${money(i.price * l.n)}</div><button data-del="${k}" aria-label="${i.name} алып тастау">Алып тастау</button></div>`; }).join('') || '<p>Себет бос. Каталогтан тауар таңдаңыз.</p>';
+    $('lines').innerHTML = cart.map((l, k) => { const i = find(l.id); return `<div class="row"><img src="${src(i)}" alt=""><div>${i.name}<small>Өлшемі ${l.size}</small>${money(i.price * l.n)}</div><div class="q"><button data-q="-1" data-k="${k}" aria-label="Азайту">−</button><b>${l.n}</b><button data-q="1" data-k="${k}" aria-label="Көбейту">+</button></div></div>`; }).join('') || '<p>Себет бос. Каталогтан тауар таңдаңыз.</p>';
     $('total').textContent = cart.length ? 'Барлығы: ' + money(cart.reduce((a, l) => a + find(l.id).price * l.n, 0)) : '';
     $('order').hidden = !cart.length; $('order').style.display = cart.length ? '' : 'none'; $('msg').textContent = '';
   };
@@ -60,6 +63,7 @@ const ITEMS = [
     $('iImg').src = src(cur); $('iImg').alt = cur.name; $('iName').textContent = cur.name; $('iPrice').textContent = money(cur.price); $('iText').textContent = cur.text + (color() ? ` Таңдалған түсі: ${color().toLowerCase()}.` : '');
     drawSizes(); $('item').showModal();
   };
+  window.openItem = open; // 3D дүкендегі киімді басқанда
   $('grid').onclick = e => { const b = e.target.closest('[data-id]'); if (b) open(b.dataset.id); };
   document.querySelector('[data-open]').onclick = e => open(e.currentTarget.dataset.open);
   $('grid').addEventListener('scroll', bend, { passive: true }); addEventListener('resize', bend);
@@ -72,7 +76,7 @@ const ITEMS = [
     drawCart(); $('item').close(); $('cart').showModal();
   };
   $('openCart').onclick = () => $('cart').showModal();
-  $('lines').onclick = e => { if (e.target.dataset.del) { cart.splice(+e.target.dataset.del, 1); drawCart(); } };
+  $('lines').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const l = cart[b.dataset.k]; l.n += +b.dataset.q; cart = cart.filter(x => x.n > 0); drawCart(); };
   document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
   $('order').onclick = () => {
     const t = 'Сәлеметсіз бе! Тапсырыс:\n' + cart.map(l => `${find(l.id).name}, ${l.size}, ${l.n} дана`).join('\n') + '\n' + $('total').textContent;
