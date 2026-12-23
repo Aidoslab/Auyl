@@ -5,7 +5,7 @@
     node render.mjs still 0.5 1 3.2 21 58        # тексеру кадрлары → stills/
     node render.mjs seq 0 1440 2 frames          # толық рендер
     python3 timing.py && python3 mix.py          # субтитр уақыты, дыбыс
-    ffmpeg -framerate 24 -i frames/%05d.jpg -i audio/mix.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart marvel-sholu.mp4
+    ffmpeg -framerate 24 -i frames/%05d.jpg -i audio/mix.wav -c:v libx264 -crf 21 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart marvel-sholu.mp4
 
 ## Деректер
 - 39 фильм, жалпы табыс ≈ $36 млрд: https://thewaltdisneycompany.com/news/avengers-doomsday-marvel-numbers/
