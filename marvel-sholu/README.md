@@ -13,3 +13,7 @@
 - 2026 жылғы желтоқсан премьерасы: https://thewaltdisneycompany.com/news/avengers-doomsday-record-box-office-opening/
 
 Карта: Natural Earth (public domain). Қаріп: Oswald (OFL). Дауыс, музыка, эффект: ElevenLabs.
+
+## Постерлер (қосымша)
+`posters/` қалтасы мен `marvel-sholu-posters.mp4` Git-ке қосылмайды: репозиторий ашық, ал постерлер Marvel/Disney меншігі.
+`python3 -I posters.py <жүктелген суреттер қалтасы>` постерлерді кесіп, `posters/NN.jpg` етіп сақтайды. Қалта жоқ болса, сахналар бұрынғы сызылған кадрлармен шығады.
