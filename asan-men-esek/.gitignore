@@ -1,0 +1,5 @@
+node_modules/
+bundle/
+out/
+audio/v.wav
+audio/mix_raw.wav
