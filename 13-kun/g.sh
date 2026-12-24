@@ -1,0 +1,3 @@
+# g.sh out cols names...
+o=$1;c=$2;shift 2;rm -rf gg;mkdir gg;i=0;for n in $@;do cp st/$n.jpg gg/$(printf %02d $i).jpg;i=$((i+1));done
+ffmpeg -v error -y -i gg/%02d.jpg -vf "scale=440:-1,tile=${c}x$(( (i+c-1)/c ))" -frames:v 1 $o
