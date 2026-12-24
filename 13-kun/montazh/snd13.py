@@ -71,12 +71,15 @@ def save(n,x):
     w=wave.open(n,'wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((x*30000).astype('<i2').tobytes())
 save('mus.wav',mu);save('fx.wav',fx)
 
-w=wave.open('v44.wav');v=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768.
+w=wave.open('v44c.wav');v=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768.
 o=np.zeros(N)
 for a,z,d in((0,7.62,.1),(7.62,16.8,2.2),(16.8,25.95,3.9),(25.95,30.6,5.15),(30.6,33.8,5.65),(33.8,35.5,9.4),(35.5,39.15,10.9),(39.15,41.0,11.2),(41.0,43.3,14.95),(43.3,46.05,14.55),(46.05,49.67,15.15),(49.67,55.7,18.95),(55.7,57.63,19.05),(57.63,64.15,19.4),(64.15,68.72,19.8)):
     s=v[int(a*SR):int(z*SR)].copy()*(1.45 if 41<=a<49.6 else 1);m=200;s[:m]*=np.linspace(0,1,m);s[-m:]*=np.linspace(1,0,m);k=int((a+d)*SR);s=s[:N-k];o[k:k+len(s)]+=s
 def box(x,n):
     c=np.cumsum(np.concatenate([np.zeros(1),np.pad(x,(n//2,n-1-n//2),mode='edge')]));return (c[n:]-c[:-n])/n
-e=box(abs(o),4410);g=box(1-.68*np.clip(e/.03,0,1),11025)
-x=o+np.tanh(mu[:N]*.9)*.4*g+np.tanh(fx[:N]*.9)*.4;x[-SR:]*=np.linspace(1,0,SR);x/=max(1,abs(x).max()/.98)
+e=box(abs(o),4410);g=box(1-.72*np.clip(box(e,26460)/.02,0,1),11025)
+B0=np.tanh(mu[:N]*.9)*.4*box(1-.68*np.clip(e/.03,0,1),11025)+np.tanh(fx[:N]*.9)*.4
+B=np.tanh(mu[:N]*.9)*.19*g+np.tanh(fx[:N]*.9)*.17*(.45+.55*g)
+sp=e>.03;db=lambda z:10*np.log10(np.mean(z[sp]**2));print('voice/bed dB  old %.1f  new %.1f'%(db(o)-db(B0),db(o)-db(B)),'bed gap vs speech %.1f'%(10*np.log10(np.mean(B[~sp]**2))-db(B)))
+x=o+B;x[-SR:]*=np.linspace(1,0,SR);x/=max(1,abs(x).max()/.98)
 w=wave.open('pre.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((x*32000).astype('<i2').tobytes())
