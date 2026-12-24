@@ -124,7 +124,10 @@ for s in(-1,1):
     b.rev([(1.7,11),(1.75,11.3),(1.5,11.4)],40,RED,c=(s*11.2,0,0));b.rev([(1.7,11.4),(1.2,12.3),(.4,13)],40,DOME,c=(s*11.2,0,0));b.tube((s*11.2,0,12.9),(s*11.2,0,14.3),.06,GOLD);b.ball((s*11.2,0,14.4),.2,GOLD)
 b.box((0,0,10.2),(20.4,.9,.5),RED);b.box((0,0,10.5),(20.4,1.1,.14),SNOWR);b.box((0,-.46,10.2),(20.4,.05,.3),GOLD)
 for j in range(80):b.ball((-10+j*.253,-.4,9.85),.075,BULB[j%5] if j%2 else WARM,6)
-ob(b.mesh('gate'),(0,GY,0));NAMEOBJ=text(os.environ.get('QALA','АУЫЛ'),(0,GY-.2,12.5),3.8,0,SIGN)
+ob(b.mesh('gate'),(0,GY,0));_q=os.environ.get('QALA','АУЫЛ').replace('_','\n');NAMEOBJ=text(_q,(0,GY-.2,13.9 if '\n' in _q else 12.5),3.5 if '\n' in _q else 3.8,0,SIGN);NAMEOBJ.data.space_character=1.08
+if os.environ.get('ZHULDYZ'):
+    RSTAR=mat('rstar',(.75,.008,.015),.22,emit=.9,ecol=(1,.015,.02),coat=.8);b=MB();V=[(( 2.1 if k%2==0 else .86)*sin(k*pi/5),0,(2.1 if k%2==0 else .86)*cos(k*pi/5)) for k in range(10)]+[(0,-.6,0),(0,.6,0)]
+    b.add(V,[(k,(k+1)%10,10) for k in range(10)]+[((k+1)%10,k,11) for k in range(10)],RSTAR,smooth=False);STO=ob(b.mesh('rstar'),(0,GY-.2,19.3))
 for s in(-1,1):spot((s*6,GY-9,.4),(s*5,GY,11),2600,(1,.7,.4),.8)
 for i in range(14):s=R.choice((-1,1));dude(s*R.uniform(8.9,12),GY-R.uniform(3,16),.13,(-s*.4,1),i,R.choice([1,1,.75]))
 # ================= METRO STATION
@@ -272,7 +275,7 @@ CAMS=dict(ring=ring,
  tunnel=lambda u:(Vector((MX-3.2,lerp(172,30,u**.9),1.15)),Vector((MX-3.2,lerp(172,30,u**.9)-20,1.1)),lerp(17,20,u)),
  hatch=L2(((KX-1.5,KY-11,6.2),(KX-.2,KY-4.3,5.6)),((KX,KY+.6,1.2),(KX,KY+.2,0)),(26,27)),
  bunk=lambda u:(Vector((BX+lerp(.5,-.9,ss((u-.4)/.6)),lerp(-13.4,9.8,ss((u-.12)/.88)),lerp(2.3,2.65,u))),Vector((BX,lerp(2,24,ss(u)),lerp(2.35,1.7,u))),lerp(22,24,u)),
- gate=L2(((-3,GY-56,2.2),(0,GY-32,2.8)),((0,GY,10),(0,GY,9.2)),(25,23)),
+ gate=L2(((-3,GY-60,2.2),(0,GY-31,2.8)),((0,GY,10.5),(0,GY,11)),(25,23)),
  fin=L2(((-34,PY-205,92),(0,PY-160,62)),((0,PY,14),(0,PY,24)),(23,23)))
 GRP=dict(metro='metro',tunnel='metro',bunk='bunker')
 def setf(s,f):
