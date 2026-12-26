@@ -344,6 +344,9 @@ def setf(s,f):
         XG.hide_render=s in('kino','bank','mega','duken','salon','box','uiler','meshit','bereke')
         for o,L,x,y,a,v,ph in AW:
             d=1 if a else -1;o.location.y=(y+d*v*t+55)%260-55;q_=.62*sin(t*6.6+ph);L[0].rotation_euler.x=q_;L[1].rotation_euler.x=-q_;o.location.z=.13+.03*abs(cos(t*6.6+ph))
+        for o,L,x,*_ in AW:
+            h=s in('bank','duken') and x*co.location.x>0
+            for c__ in(o,*o.children):c__.hide_render=h
         for o,x,y,v in CARS:o.location.y=-140+(y+140+v*t)%340
         COIN.rotation_euler.z=.9*sin(t*1.1);DON.rotation_euler.z=t*1.6
         for i,o in enumerate(SPIN):o.rotation_euler.z=.8+i*2+t*.45
